@@ -41,3 +41,7 @@ annotation's own `value()` as the reference value and resolve the meta `@Ref`'s 
 - **WHEN** `@GithubRef("14")` is used
 - **THEN** consumers resolve the reference `14` with link
   `https://github.com/mictaege/arete-gradle/issues/14`
+
+#### Scenario: Composed annotation inherits the meta `@Ref`'s project
+- **WHEN** `@GithubRef` is meta-annotated with `@Ref(url = "...", project = "arete-gradle")` and `@GithubRef("14")` is used
+- **THEN** consumers read the reference's project as `"arete-gradle"`

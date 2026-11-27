@@ -26,4 +26,6 @@ public @interface Ref {
     /** An optional URL pattern of the reference. A {@code {0}} placeholder is replaced by the {@code value}; without a placeholder the url is used as a prefix and the {@code value} is appended. */
     String url() default "";
 
+    String project() default "";
+
 }
