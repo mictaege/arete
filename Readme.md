@@ -523,6 +523,64 @@ class BookingProcessSpec {
 
 ![Test run](Narrative.png)
 
+## Attaching Files With Generated Test Output
+
+Steps and narratives can attach files they produced during the run — HTML dumps, API responses,
+logs, HAR files, aggregated summaries — so they show up in the Arete report next to the step or
+inside the narrative.
+
+### Attaching Files to a Step
+
+Use `StepContext` from within the step body:
+
+```Java
+@Spec class BookingSpec {
+
+    @Then
+    void theTravelerReceivesAnInvoice() {
+        // ...
+        StepContext.current().attach(
+                "invoice.txt",
+                MediaType.TEXT_PLAIN,
+                invoice.getBytes(StandardCharsets.UTF_8));
+    }
+
+}
+```
+
+The file name may not contain path separators (they are replaced with `_`). Attachments are
+published as JUnit file attachments under the `arete-attach.` namespace, copied into the report's
+`specs/` directory when the step is expanded, and opened in a new tab when clicked. A step can
+attach multiple files; the step shows a file icon in the report outline whenever it has
+attachments.
+
+### Attaching Files to a Narrative
+
+Use `NarrativeContext` from the class-level lifecycle of a `@Narrative`-annotated class — the
+constructor, `@BeforeAll` or `@AfterAll`:
+
+```Java
+@Spec
+@Narrative("As a traveler I want to book a room ...")
+class BookingSpec {
+
+    @AfterAll
+    static void attachBookingSummary() {
+        NarrativeContext.current().attach(
+                "booking-summary.json",
+                MediaType.APPLICATION_JSON,
+                summary.getBytes(StandardCharsets.UTF_8));
+    }
+
+}
+```
+
+Like step attachments, the file name may not contain path separators (they are replaced with `_`).
+Narrative attachments are published under the distinct `arete-narrative-attach.` namespace and
+rendered inside the narrative block of the report, on the same line as static
+`attachmentResourcePath` files. Calling `NarrativeContext.current()` outside a narrative scope
+(e.g. inside a test method) throws an `IllegalStateException`.
+
 ## Tags
 
 Arete uses JUnit tags to group and classify specifications, journeys, scenarios, desciptions and all other nested specification parts.
@@ -559,6 +617,41 @@ class BookingProcessSpec {
 ```
 
 In the generated Arete report, these tags are listed on the tag page and can be used to search and filter specifications.
+
+## References
+
+Specifications, features, descriptions, scenarios and journeys can be linked to external references — e.g. requirements, user stories or issues of a tracking system — using the repeatable `@Ref` annotation.
+
+```Java
+@Spec
+@Ref(value = "PROJ-100", url = "https://tracker.example.com/") //https://tracker.example.com/PROJ-100
+class BookingProcessSpec {
+
+    @Scenario
+    @Ref(value = "PROJ-101", url = "https://tracker.example.com/{0}/index.html") //https://tracker.example.com/PROJ-101/index.html
+    class RefundIsPaidOnTime {
+        ...
+    }
+}
+```
+
+The `url` attribute is a pattern: a `{0}` placeholder in it is replaced by the `value`, so `@Ref(value = "PROJ-101", url = "https://tracker.example.com/{0}")` links to `https://tracker.example.com/PROJ-101`. Without a `{0}` placeholder the `url` is used as a prefix and the `value` is appended. A reference without a `url` is rendered as plain text.
+
+In the generated Arete report, references are shown as links on the specification pages.
+
+Since `@Ref` can also annotate other annotations, custom reference annotations can be composed for your needs:
+
+```Java
+@Target(TYPE)
+@Retention(RUNTIME)
+@Repeatable(GithubRefs.class)
+@Ref(url = "https://github.com/mictaege/arete-gradle/issues/")
+public @interface GithubRef {
+    String value();
+}
+```
+
+Usage: `@GithubRef("14")` refers to `https://github.com/mictaege/arete-gradle/issues/14`.
 
 ## Examples
 
