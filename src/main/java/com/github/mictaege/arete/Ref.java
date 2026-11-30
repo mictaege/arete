@@ -28,4 +28,7 @@ public @interface Ref {
 
     String project() default "";
 
+    /** The delimiter used to join {@code project} and {@code value} when rendering a full ref label, e.g. {@code "-"} yields {@code "PROJ-123"}. */
+    String delimiter() default "-";
+
 }
