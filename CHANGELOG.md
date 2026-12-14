@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026.12
+
+- No changes since 2026.11
+
 ## 2026.11
 
 - Add `delimiter` attribute to `@Ref` for full `<project><delimiter><value>` ref labels
